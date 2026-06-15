@@ -8,21 +8,36 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/todo")
 public class TodoController {
     @Autowired
     public TodoService todoService;
-    @GetMapping("/get")
-    String getTodo(){
-        return "Todo";
-    }
-    @GetMapping("/{id}")
+    @GetMapping("/get/{id}")
     ResponseEntity<Todo> getTodoById(@PathVariable Long id){
-        return new ResponseEntity<>(todoService.getById(id), HttpStatusCode.valueOf(200));
+        try {
+            Todo createTodo = todoService.getById(id);
+            return new ResponseEntity<>(createTodo, HttpStatusCode.valueOf(200));
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(null,HttpStatus.NOT_FOUND);
+        }
+    }
+    @GetMapping("/get")
+    ResponseEntity<List<Todo>> getTodos(){
+        return new ResponseEntity<>(todoService.getTodos(),HttpStatus.OK);
     }
     @PostMapping("/create")
-    ResponseEntity<Todo> cresteTodo(@RequestBody Todo todo){
-        return new ResponseEntity<>(todoService.createtodo(todo), HttpStatusCode.valueOf(200));
+    ResponseEntity<Todo> createTodo(@RequestBody Todo todo){
+        return new ResponseEntity<>(todoService.createtodo(todo), HttpStatus.CREATED);
+    }
+    @PutMapping("/update")
+    ResponseEntity<Todo> updateTodo(@RequestBody Todo todo){
+        return new ResponseEntity<>(todoService.updateTodo(todo),HttpStatus.OK);
+    }
+    @DeleteMapping("/delete/{id}")
+    void deleteById(@PathVariable long id){
+        todoService.deleteById(id);
     }
 }
